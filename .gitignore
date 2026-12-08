@@ -1,1 +1,3 @@
 .env
+notebooks/__pycache__/llm_embedding_retrieval.cpython-312.pyc
+data/datasets/20newsgroups/20news-bydate_py3.pkz
