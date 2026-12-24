@@ -1,3 +1,5 @@
 .env
-notebooks/__pycache__/llm_embedding_retrieval.cpython-312.pyc
+/models/
+chroma_db/
 data/datasets/20newsgroups/20news-bydate_py3.pkz
+notebooks/__pycache__/doc_loader.cpython-312.pyc
