@@ -3,4 +3,4 @@
 chroma_db/
 data/datasets/20newsgroups/20news-bydate_py3.pkz
 notebooks/__pycache__/doc_loader.cpython-312.pyc
-rag_platform/__pycache__/
+__pycache__/

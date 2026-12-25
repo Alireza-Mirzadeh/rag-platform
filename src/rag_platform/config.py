@@ -7,8 +7,9 @@ from typing import Literal
 
 from dotenv import load_dotenv
 
-# config.py is one directory below the repository root.
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# config.py is inside src/rag_platform, so the repository root is two levels
+# above the package directory.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DeviceChoice = Literal["auto", "cpu", "cuda"]
 
 
