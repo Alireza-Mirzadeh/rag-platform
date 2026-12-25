@@ -1,36 +1,57 @@
-import os
-from importlib.metadata import version
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from dotenv import load_dotenv
-from langchain_openrouter import ChatOpenRouter
-
-load_dotenv()
-
-core_version = version("langchain-core")
-langgraph_version = version("langgraph")
+from rag_platform.config import Settings
 
 
-def main():
-    print(f"langchain-core version: {core_version}")
-    print(f"langgraph version: {langgraph_version}")
+def main() -> None:
+    settings = Settings.from_environment()
 
-    # Test OpenRouter
-    api_key = os.getenv("OPENROUTER_API_KEY")
+    # "auto" follows the notebook: use CUDA when available, otherwise CPU.
+    if settings.device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    elif settings.device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("RAG_DEVICE is set to 'cuda', but CUDA is unavailable")
+    else:
+        device = settings.device
 
-    if not api_key:
-        raise ValueError(
-            "OPENROUTER_API_KEY is missing. Check your .env file."
+    print(f"Loading {settings.generation_model_name} on {device}...")
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        settings.generation_model_name,
+        cache_dir=settings.model_cache_dir,
+    )
+    model = AutoModelForCausalLM.from_pretrained(
+        settings.generation_model_name,
+        cache_dir=settings.model_cache_dir,
+        torch_dtype="auto",
+        device_map="auto" if device == "cuda" else None,
+    )
+    model.eval()
+
+    messages = [{"role": "user", "content": "Say 'setup complete!'"}]
+    formatted_prompt = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+    )
+    inputs = tokenizer(formatted_prompt, return_tensors="pt")
+    input_length = inputs["input_ids"].shape[1]
+    inputs = inputs.to(model.get_input_embeddings().weight.device)
+
+    with torch.inference_mode():
+        output_tokens = model.generate(
+            **inputs,
+            max_new_tokens=32,
+            do_sample=False,
+            pad_token_id=tokenizer.eos_token_id,
         )
 
-    llm = ChatOpenRouter(
-        model="nvidia/nemotron-3-ultra-550b-a55b:free",
-        temperature=0,
-        api_key=api_key,
-    )
-
-    response = llm.invoke("Say 'setup complete!'")
-
-    print(f"Response from OpenRouter: {response.content}")
+    response = tokenizer.decode(
+        output_tokens[0][input_length:],
+        skip_special_tokens=True,
+    ).strip()
+    print(f"Local model response: {response}")
     print("Setup complete!")
 
 
