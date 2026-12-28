@@ -5,8 +5,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from dotenv import load_dotenv
-
 # config.py is inside src/rag_platform, so the repository root is two levels
 # above the package directory.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -66,6 +64,8 @@ class Settings:
         Existing shell environment variables win over .env values. Defaults
         match the local models and Chroma collection used by our notebook.
         """
+        from dotenv import load_dotenv
+
         load_dotenv(PROJECT_ROOT / ".env")
 
         device = _device_choice(os.getenv("RAG_DEVICE", "auto").strip().lower())

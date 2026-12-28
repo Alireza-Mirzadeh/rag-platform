@@ -13,6 +13,7 @@ dependencies = [
     "langchain>=1.4.4",
     "langchain-anthropic>=1.7.6",
     "langchain-core>=1.6.10",
+    "langchain-docling>=3.0.0",
     "langchain-openai>=1.7.1",
     "langchain-openrouter>=0.2.9",
     "langgraph>=1.2.14",
